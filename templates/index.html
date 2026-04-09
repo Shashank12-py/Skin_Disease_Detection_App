@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="AI-powered skin disease detection — upload or capture a photo for instant analysis." />
+  <title>SkinScan AI — Skin Disease Detection</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body>
+  <!-- ── Floating Particles (decorative) ────────────────────────── -->
+  <div class="particles" aria-hidden="true">
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+  </div>
+
+  <div class="page-wrapper">
+
+    <!-- ── Hero Card ─────────────────────────────────────────────── -->
+    <div class="card" id="home-card">
+
+      <!-- Brand Icon -->
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z" />
+          <path d="M12 8v4l3 3" />
+        </svg>
+      </div>
+
+      <h1 class="hero-title">
+        Skin<span>Scan</span> AI
+      </h1>
+
+      <p class="subtitle">
+        Instant AI-powered skin condition analysis. Upload a photo or use your camera to get started.
+      </p>
+
+      <!-- Feature Pills -->
+      <div class="feature-pills">
+        <span class="pill"><span class="pill-dot"></span>AI-Powered</span>
+        <span class="pill"><span class="pill-dot"></span>Instant Results</span>
+        <span class="pill"><span class="pill-dot"></span>7 Conditions</span>
+      </div>
+
+      <a href="{{ url_for('input_page') }}" class="btn btn-primary btn-block" id="btn-start">
+        <span class="btn-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+        </span>
+        Check Your Skin Condition
+      </a>
+
+      <!-- How it Works -->
+      <div class="steps-bar">
+        <div class="step">
+          <div class="step-num">1</div>
+          <span>Upload / Capture</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <span>AI Analysis</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <span>Get Results</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer">SkinScan AI &mdash; For informational purposes only. Consult a dermatologist for medical advice.
+    </p>
+  </div>
+</body>
+
+</html>

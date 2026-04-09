@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+uploads/
+model/saved_model.h5
+.env

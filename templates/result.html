@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="View your skin disease detection result with AI-powered analysis." />
+  <title>Result — SkinScan AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <div class="card card--result" id="result-card">
+
+      <!-- Status Badge -->
+      <div class="result-badge" id="result-badge">
+        <span class="badge-dot"></span>
+        <span id="badge-text">Analysis Complete</span>
+      </div>
+
+      <!-- Uploaded / captured image -->
+      <div class="result-image-wrapper">
+        <img class="result-image" id="result-image" src="" alt="Analyzed skin image" />
+      </div>
+
+      <!-- Detection result -->
+      <h2 class="result-disease" id="result-disease">—</h2>
+      <p class="result-confidence" id="result-confidence">Confidence: —</p>
+
+      <!-- Confidence bar -->
+      <div class="confidence-bar-wrapper">
+        <div class="confidence-bar-bg">
+          <div class="confidence-bar-fill" id="confidence-bar"></div>
+        </div>
+        <div class="confidence-labels">
+          <span>0%</span>
+          <span id="confidence-value">—</span>
+          <span>100%</span>
+        </div>
+      </div>
+
+      <!-- ── Suggestion Card ─────────────────────────────────────── -->
+      <div class="suggestion-card" id="suggestion-card">
+        <div class="suggestion-header" id="suggestion-header">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <span id="suggestion-title">Medical Advice</span>
+        </div>
+
+        <p class="suggestion-text" id="suggestion-advice">—</p>
+
+        <div class="suggestion-tips" id="suggestion-tips">
+          <h4 class="tips-heading">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 11 12 14 22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            Recommendations
+          </h4>
+          <ul id="tips-list"></ul>
+        </div>
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="disclaimer" id="disclaimer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <span>This result is for informational purposes only. Please consult a certified dermatologist for professional
+          diagnosis.</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="result-actions">
+        <a href="/input" class="btn btn-primary btn-block" id="btn-again">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+          </svg>
+          Check Again
+        </a>
+        <a href="/" class="btn btn-outline btn-block" id="btn-home">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+          Back to Home
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ── Populate result from sessionStorage ────────────────────── */
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = JSON.parse(sessionStorage.getItem('skinScanResult') || 'null');
+      if (!data) {
+        // No result stored — redirect home
+        window.location.href = '/';
+        return;
+      }
+
+      // ── Image ────────────────────────────────────────────────────
+      document.getElementById('result-image').src = data.image;
+
+      // ── Disease Name ─────────────────────────────────────────────
+      document.getElementById('result-disease').textContent = data.predicted_class;
+
+      // ── Confidence ───────────────────────────────────────────────
+      document.getElementById('result-confidence').textContent =
+        `Confidence: ${data.confidence}%`;
+      document.getElementById('confidence-value').textContent =
+        `${data.confidence}%`;
+
+      // Animate confidence bar
+      requestAnimationFrame(() => {
+        const bar = document.getElementById('confidence-bar');
+        bar.style.width = `${data.confidence}%`;
+
+        // Color based on confidence level
+        if (data.confidence >= 80) {
+          bar.style.background = 'linear-gradient(90deg, #22c55e, #16a34a)';
+        } else if (data.confidence >= 50) {
+          bar.style.background = 'linear-gradient(90deg, #eab308, #f59e0b)';
+        } else {
+          bar.style.background = 'linear-gradient(90deg, #ef4444, #f97316)';
+        }
+      });
+
+      // ── Severity Badge ───────────────────────────────────────────
+      const badge = document.getElementById('result-badge');
+      const suggestion = data.suggestion;
+
+      if (suggestion) {
+        const severity = suggestion.severity || 'unknown';
+        badge.className = `result-badge result-badge--${severity}`;
+
+        const severityLabels = {
+          'low': '✅ Low Risk',
+          'moderate': '⚠️ Moderate Risk',
+          'high': '🔴 High Risk',
+          'critical': '🚨 Critical — Seek Immediate Care',
+          'inconclusive': '❓ Inconclusive',
+          'unknown': 'ℹ️ Analysis Complete',
+        };
+        document.getElementById('badge-text').textContent =
+          severityLabels[severity] || 'Analysis Complete';
+
+        // ── Suggestion Card ──────────────────────────────────────────
+        const suggestionCard = document.getElementById('suggestion-card');
+        suggestionCard.className = `suggestion-card suggestion-card--${severity}`;
+
+        // Title based on severity
+        const titleMap = {
+          'low': 'Good News',
+          'moderate': 'Attention Recommended',
+          'high': 'Important Notice',
+          'critical': '⚠️ Urgent Medical Attention',
+          'inconclusive': 'Unclear Result',
+          'unknown': 'Medical Advice',
+        };
+        document.getElementById('suggestion-title').textContent =
+          titleMap[severity] || 'Medical Advice';
+
+        // Advice text
+        document.getElementById('suggestion-advice').textContent =
+          suggestion.advice || '';
+
+        // Tips list
+        const tipsList = document.getElementById('tips-list');
+        tipsList.innerHTML = '';
+        if (suggestion.tips && suggestion.tips.length > 0) {
+          suggestion.tips.forEach(tip => {
+            const li = document.createElement('li');
+            li.textContent = tip;
+            tipsList.appendChild(li);
+          });
+        }
+      }
+
+      // Clean up
+      sessionStorage.removeItem('skinScanResult');
+    });
+  </script>
+</body>
+
+</html>
